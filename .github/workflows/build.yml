@@ -1,5 +1,7 @@
 name: Build APK
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,5 +13,7 @@ jobs:
         with: { gradle-version: "8.9" }
       - run: unzip -o KaizenRedirect-source.zip -d src
       - run: gradle -p src assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: { name: KaizenRedirect, path: src/app/build/outputs/apk/debug/*.apk }
+      - run: cp src/app/build/outputs/apk/debug/app-debug.apk KaizenRedirect.apk
+      - run: gh release create "v2.0.${{ github.run_number }}" KaizenRedirect.apk --title "Kaizen Redirect 2.0.${{ github.run_number }}" --notes "Test build"
+        env:
+          GH_TOKEN: ${{ github.token }}
